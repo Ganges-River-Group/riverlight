@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+.dashboard.log
+.DS_Store
+dist/
+Peripherals.app/
+personal-icons/

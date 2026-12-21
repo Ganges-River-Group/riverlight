@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Installs Peripherals for the current user on Linux.
+#   ./install.sh            install / update
+#   ./install.sh --remove   uninstall
+set -euo pipefail
+SRC="$(cd "$(dirname "$0")/../.." && pwd)"
+DEST="${XDG_DATA_HOME:-$HOME/.local/share}/peripherals"
+APPS="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+RULE=/etc/udev/rules.d/70-peripherals.rules
+
+if [[ "${1:-}" == "--remove" ]]; then
+  rm -rf "$DEST" "$APPS/peripherals.desktop"
+  [[ -f $RULE ]] && sudo rm -f "$RULE" && sudo udevadm control --reload-rules
+  echo "Removed. Settings remain in ~/.config/peripherals (delete it if you like)."
+  exit 0
+fi
+
+command -v python3 >/dev/null || { echo "python3 is required (e.g. sudo apt install python3 python3-venv)"; exit 1; }
+python3 -c 'import venv' 2>/dev/null || { echo "python3-venv is required (e.g. sudo apt install python3-venv)"; exit 1; }
+
+echo "Copying app to $DEST"
+mkdir -p "$DEST"
+cp -r "$SRC/app.py" "$SRC/peripherals" "$SRC/web" "$SRC/requirements.txt" "$DEST/"
+cp "$SRC/platform/linux/peripherals.png" "$DEST/"
+
+echo "Creating Python environment"
+python3 -m venv "$DEST/.venv"
+"$DEST/.venv/bin/pip" install -q --upgrade pip
+"$DEST/.venv/bin/pip" install -q -r "$DEST/requirements.txt"
+
+echo "Installing device permissions rule (needs sudo once)"
+sudo install -m 0644 "$SRC/platform/linux/70-peripherals.rules" "$RULE"
+sudo udevadm control --reload-rules
+sudo udevadm trigger --subsystem-match=hidraw
+
+mkdir -p "$APPS"
+cat > "$APPS/peripherals.desktop" <<DESK
+[Desktop Entry]
+Type=Application
+Name=Peripherals
+Comment=Battery, lighting and buttons for Razer and Logitech devices
+Exec="$DEST/.venv/bin/python" -I "$DEST/app.py"
+Icon=$DEST/peripherals.png
+Terminal=false
+Categories=Settings;HardwareSettings;
+DESK
+update-desktop-database "$APPS" 2>/dev/null || true
+
+echo
+echo "Done. Open 'Peripherals' from your app menu."
+echo "If a device is not found, unplug and replug its receiver (or log out and back in)."

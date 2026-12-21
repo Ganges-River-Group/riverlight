@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Peripherals</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/icon.png">
+<style>
+@font-face{font-family:"Yatra One";src:url(/fonts/YatraOne-Regular.ttf) format("truetype");font-display:swap}
+@font-face{font-family:"Hind";src:url(/fonts/Hind-400.ttf) format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Hind";src:url(/fonts/Hind-500.ttf) format("truetype");font-weight:500;font-display:swap}
+@font-face{font-family:"Hind";src:url(/fonts/Hind-600.ttf) format("truetype");font-weight:600;font-display:swap}
+/* Ganges River Group tokens (brand/tokens/tokens.css) */
+:root{
+  --saffron:#FF9933;--ember:#A64B00;--river:#2E4A72;--night:#13233F;--white:#FFFFFF;
+  --sand:#F7F1E6;--silt:#E9DFCE;--stone:#6B6257;--ink:#1C1A17;--wash:#FFE7C7;
+  --page:var(--sand);--raised:var(--white);--sunken:var(--silt);--line:var(--silt);
+  --heading:var(--night);--body:var(--ink);--muted:var(--stone);--accent:var(--ember);
+  --action:var(--ember);--action-ink:var(--white);--bar:var(--river);--low:var(--ember);--radius:2px;
+  color-scheme:light}
+@media (prefers-color-scheme:dark){:root{
+  --page:var(--night);--raised:#1b2f52;--sunken:#0e1a30;--line:rgba(255,255,255,.12);
+  --heading:var(--white);--body:var(--white);--muted:rgba(247,241,230,.7);--accent:var(--saffron);
+  --action:var(--saffron);--action-ink:var(--night);--bar:rgba(247,241,230,.7);--low:var(--saffron);color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--body);font:400 1.0625rem/1.6 "Hind",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;align-items:center;gap:16px;padding:20px 32px;background:var(--night);color:var(--white)}
+/* 3D lockup, 520px wide; the image carries a margin for its glow, taken back here */
+header img{width:559px;max-width:none;height:auto;margin:-20px}
+@media (max-width:980px){header{flex-wrap:wrap}header img{width:min(559px,calc(100vw - 24px))}}
+header h1{font:400 1.75rem/1.1 "Yatra One","Hind",Georgia,serif;margin:0;color:var(--white)}
+header .sp{flex:1}
+header button{background:transparent;color:var(--white);border:1px solid rgba(255,255,255,.3)}
+header button:hover{border-color:var(--saffron);color:var(--saffron)}
+main{max-width:1180px;margin:0 auto;padding:24px 32px 48px}
+.eyebrow{font:600 .75rem/1.2 "Hind",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.settings{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;background:var(--raised);border:1px solid var(--line);border-radius:var(--radius);padding:14px 20px;margin-bottom:24px}
+.settings label{display:flex;align-items:center;gap:8px;font-weight:500;font-size:.95rem}
+.settings input[type=number]{width:64px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px}
+.card{background:var(--raised);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px}
+.card h2{font:400 1.375rem/1.2 "Yatra One","Hind",Georgia,serif;margin:4px 0 2px;color:var(--heading)}
+.sub{color:var(--muted);font-size:.875rem;min-height:1.4em}
+.bat{height:10px;background:var(--sunken);border-radius:var(--radius);overflow:hidden;margin:10px 0 2px}
+.bat>i{display:block;height:100%;background:var(--bar);transition:width .4s}
+.card.low .bat>i{background:var(--low)}
+.card.alert{outline:2px solid var(--saffron)}
+.row{display:flex;gap:10px;align-items:center;margin:12px 0}
+.row>label{width:92px;flex:none;color:var(--muted);font-size:.875rem;font-weight:500}
+select,input[type=number]{font:inherit;font-size:.95rem;padding:5px 8px;border:1px solid var(--line);background:var(--page);color:var(--body);border-radius:var(--radius)}
+.row select,.row input[type=range]{flex:1;min-width:0}
+input[type=range]{accent-color:var(--action)}
+input[type=checkbox]{accent-color:var(--action);width:16px;height:16px}
+input[type=color]{width:44px;height:30px;border:1px solid var(--line);border-radius:var(--radius);padding:0;background:none}
+button{font:500 .95rem "Hind",sans-serif;padding:7px 16px;border:0;border-radius:var(--radius);background:var(--action);color:var(--action-ink);cursor:pointer}
+button:hover{filter:brightness(1.1)}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:default}
+.sw{display:flex;gap:5px;flex-wrap:wrap}
+.sw b{width:20px;height:20px;border-radius:50%;cursor:pointer;border:1px solid var(--line)}
+.err{color:var(--ember)}@media (prefers-color-scheme:dark){.err{color:var(--saffron)}}
+.actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+#buttons{margin-top:28px}
+#buttons h2{font:400 2rem/1.1 "Yatra One","Hind",Georgia,serif;color:var(--heading);margin:4px 0 6px}
+.callout{background:var(--wash);color:var(--ink);padding:10px 14px;border-radius:var(--radius);font-size:.9rem;margin:10px 0 16px}
+table{width:100%;border-collapse:collapse;background:var(--raised);border:1px solid var(--line)}
+td,th{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;font-size:.95rem}
+th{font:600 .75rem "Hind";letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+td .dflt{color:var(--muted);font-size:.85rem}
+td select{margin-right:6px}
+.mods{display:inline-flex;gap:8px;margin-left:6px;font-size:.85rem}
+.mods label{display:inline-flex;gap:3px;align-items:center}
+.hidden{display:none}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--night);color:var(--white);padding:10px 18px;border-radius:var(--radius);border-left:3px solid var(--saffron);opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.on{opacity:1}
+</style></head><body>
+<header>
+  <img src="/grg-logo-3d.webp" alt="Ganges River Group" width="1714" height="277">
+  <h1>Peripherals</h1><span class="sp"></span>
+  <button onclick="rescan()">Rescan</button>
+  <button onclick="quitApp()">Quit</button>
+</header>
+<main>
+  <div class="settings">
+    <span class="eyebrow">Settings</span>
+    <label><input type="checkbox" id="s-alert"> Low-battery alert: pulse red at</label>
+    <label><input type="number" id="s-threshold" min="1" max="90">%</label>
+    <label><input type="checkbox" id="s-alert_all"> on every device</label>
+    <label><input type="checkbox" id="s-keep_on"> Keep lights on (restore after sleep, never dim)</label>
+  </div>
+  <div class="settings hidden" id="sync">
+    <span class="eyebrow">Linked wave</span>
+    <label><input type="checkbox" id="w-on"> Run one wave across the keyboard and mouse</label>
+    <label>Speed <input type="range" id="w-speed" min="1" max="10"></label>
+    <label>Direction <select id="w-direction"><option value="1">left → right</option><option value="2">right → left</option></select></label>
+    <label>Mouse is on the <select id="w-side"><option value="right">right</option><option value="left">left</option></select></label>
+  </div>
+  <div class="grid" id="grid"></div>
+  <section id="buttons" class="hidden"></section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const SW=['#FF9933','#A64B00','#2E4A72','#13233F','#FFFFFF','#FF0000','#00FF44','#00AAFF','#AA00FF','#FF00AA'];
+let DEV=[],SET={},CAT=null,EDIT=null;
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
+async function post(u,b){return (await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})})).json()}
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+async function load(){
+  const d=await (await fetch('/api/devices')).json();DEV=d.devices;SET=d.settings;
+  for(const k of ['alert','alert_all','keep_on'])$('#s-'+k).checked=!!SET[k];
+  if(document.activeElement!==$('#s-threshold'))$('#s-threshold').value=SET.threshold;
+  const w=d.sync;$('#sync').classList.toggle('hidden',!w.available&&!w.on);
+  $('#w-on').checked=w.on;for(const k of ['speed','direction','side'])if(document.activeElement!==$('#w-'+k))$('#w-'+k).value=w[k];
+  render();
+}
+function statusLine(d){
+  if(!d.online)return '<span class=err>'+esc(d.error||'offline')+'</span>';
+  const s=d.status,p=[];
+  if('battery'in s)p.push(s.battery+'%'+(s.charging?' · charging':''));
+  if('brightness'in s)p.push('brightness '+s.brightness+'%');
+  if(d.alert)p.push('<b class=err>low battery</b>');
+  return p.join(' · ')||'connected';
+}
+function render(){
+  const g=$('#grid');
+  if(!DEV.length){g.innerHTML='<div class=card><h2>No devices found</h2><div class=sub>Connect a Razer or Logitech device and press Rescan.</div></div>';return}
+  for(const d of DEV){
+    let c=document.getElementById('c-'+d.id);
+    if(!c){c=document.createElement('div');c.className='card';c.id='c-'+d.id;c.innerHTML=cardHTML(d);g.append(c);wire(c,d)}
+    c.classList.toggle('low',!!d.low);c.classList.toggle('alert',!!d.alert);
+    c.querySelector('.sub').innerHTML=statusLine(d);
+    const b=d.status.battery;c.querySelector('.bat').classList.toggle('hidden',b===undefined);
+    if(b!==undefined)c.querySelector('.bat>i').style.width=b+'%';
+  }
+  for(const c of [...g.children])if(c.id&&!DEV.find(d=>'c-'+d.id===c.id))c.remove();
+}
+function cardHTML(d){
+  const L=d.saved||{},eff=d.effects||[];
+  let h=`<div class=eyebrow>${esc(d.vendor)} · ${esc(d.kind)}</div><h2>${esc(d.name)}</h2><div class=sub></div><div class="bat hidden"><i></i></div>`;
+  if(d.lighting){
+    h+=`<div class=row><label>Effect</label><select class=f-effect>${eff.map(e=>`<option ${L.effect===e?'selected':''}>${e}</option>`).join('')}</select></div>`;
+    if(d.zones&&d.zones.length>1)h+=`<div class=row><label>Zone</label><select class=f-zone><option value=all>all zones</option>${d.zones.map(z=>`<option value=${z.index} ${String(L.zone)===String(z.index)?'selected':''}>${esc(z.name)}</option>`).join('')}</select></div>`;
+    h+=`<div class="row r-color"><label>Color</label><input type=color class=f-color value="${esc(L.color||'#FF9933')}"><div class=sw></div></div>`;
+    if(d.vendor==='razer')h+=`<div class=row><label>Brightness</label><input type=range class=f-brightness min=0 max=100 value="${L.brightness??d.status.brightness??80}"></div>`;
+    if(d.wave_speed)h+=`<div class="row r-wave"><label>Wave speed</label><input type=range class=f-speed min=1 max=10 value="${L.speed??5}"></div>
+      <div class="row r-wave"><label>Direction</label><select class=f-direction><option value=1 ${L.direction==2?'':'selected'}>left → right</option><option value=2 ${L.direction==2?'selected':''}>right → left</option></select></div>`;
+    h+=`<div class=actions><button class=apply>Apply</button>`;
+  }else h+=`<div class=actions>`;
+  if(d.buttons)h+=`<button class="ghost prog">Program buttons</button>`;
+  return h+`</div>`;
+}
+function wire(c,d){
+  const sw=c.querySelector('.sw');
+  if(sw)SW.forEach(x=>{const b=document.createElement('b');b.style.background=x;b.title=x;b.onclick=()=>c.querySelector('.f-color').value=x;sw.append(b)});
+  const eff=c.querySelector('.f-effect');
+  const vis=()=>{if(!eff)return;const e=eff.value;
+    c.querySelectorAll('.r-wave').forEach(r=>r.classList.toggle('hidden',e!=='wave'));
+    const rc=c.querySelector('.r-color');if(rc)rc.classList.toggle('hidden',!['static','breathe'].includes(e))};
+  if(eff){eff.onchange=vis;vis()}
+  const ap=c.querySelector('.apply');
+  if(ap)ap.onclick=async()=>{
+    const v=k=>{const e=c.querySelector('.f-'+k);return e?e.value:undefined};
+    const body={id:d.id,effect:v('effect'),color:v('color'),zone:v('zone')||'all'};
+    if(v('brightness')!==undefined)body.brightness=+v('brightness');
+    if(v('speed')!==undefined){body.speed=+v('speed');body.direction=+v('direction')}
+    ap.disabled=true;const r=await post('/api/lighting',body);ap.disabled=false;
+    toast(r.ok?'Applied to '+d.name:'Error: '+r.error);load();
+  };
+  const pg=c.querySelector('.prog');if(pg)pg.onclick=()=>openButtons(d);
+}
+for(const k of ['alert','alert_all','keep_on'])$('#s-'+k).onchange=e=>post('/api/settings',{[k]:e.target.checked}).then(load);
+for(const k of ['on','speed','direction','side'])$('#w-'+k).onchange=async e=>{
+  const r=await post('/api/sync',{[k]:k==='on'?e.target.checked:e.target.value});if(!r.ok)toast('Error: '+r.error);e.target.blur();load()};
+$('#s-threshold').onchange=e=>post('/api/settings',{threshold:+e.target.value}).then(load);
+
+/* ---------- button programming ---------- */
+const TYPES={mouse:'Mouse button',key:'Keyboard key',media:'Media key',function:'Mouse function',none:'Disabled'};
+function actText(a){
+  if(!a||!CAT)return'';
+  if(a.type==='mouse')return CAT.mouse[a.value]||'Mouse button '+a.value;
+  if(a.type==='function')return CAT.function[a.value]||'Function '+a.value;
+  if(a.type==='media')return CAT.media[a.value]||'Media key '+a.value;
+  if(a.type==='key'){const m=Object.entries(CAT.mods).filter(([b])=>a.mods&b).map(([,n])=>n);return [...m,CAT.key[a.value]||'key '+a.value].join(' + ')}
+  if(a.type==='macro')return'Macro (kept as-is)';
+  return'Disabled';
+}
+async function openButtons(d){
+  const s=$('#buttons');s.classList.remove('hidden');s.innerHTML='<div class=eyebrow>Button programming</div><h2>'+esc(d.name)+'</h2><div class=sub>Reading the mouse…</div>';
+  s.scrollIntoView({behavior:'smooth'});
+  const r=await (await fetch('/api/buttons?id='+encodeURIComponent(d.id))).json();
+  if(!r.ok){s.querySelector('.sub').innerHTML='<span class=err>'+esc(r.error)+'</span>';return}
+  CAT=r.catalog;EDIT={dev:d,buttons:r.buttons.map(b=>({...b,action:{...b.action}}))};drawButtons(r.source);
+}
+function opts(map,sel){return Object.entries(map).map(([v,n])=>`<option value=${v} ${String(sel)===v?'selected':''}>${esc(n)}</option>`).join('')}
+function drawButtons(source){
+  const s=$('#buttons'),d=EDIT.dev;
+  let h=`<div class=eyebrow>Button programming</div><h2>${esc(d.name)}</h2>
+  <div class=callout>Changes are saved to the mouse's own memory, so they work on any computer without this app. The factory profile in ROM is never touched. Before the first change, this app saves a backup of what was there before.
+  Currently using: <b>${source==='factory'?'factory profile':'custom profile'}</b>.</div>
+  <table><tr><th>Button</th><th>Action</th></tr>`;
+  EDIT.buttons.forEach((b,i)=>{
+    const a=b.action;
+    h+=`<tr data-i=${i}><td><b>Button ${i+1}</b><div class=dflt>default: ${esc(actText(b.default))}</div></td><td>
+    <select class=t>${Object.entries(TYPES).map(([k,n])=>`<option value=${k} ${a.type===k?'selected':''}>${n}</option>`).join('')}${a.type==='macro'?'<option value=macro selected>Macro (keep)</option>':''}</select>`;
+    if(a.type==='mouse')h+=`<select class=v>${opts(CAT.mouse,a.value)}</select>`;
+    if(a.type==='function')h+=`<select class=v>${opts(CAT.function,a.value)}</select>`;
+    if(a.type==='media')h+=`<select class=v>${opts(CAT.media,a.value)}</select>`;
+    if(a.type==='key')h+=`<select class=v>${opts(CAT.key,a.value)}</select><span class=mods>${Object.entries(CAT.mods).map(([bit,n])=>`<label><input type=checkbox data-bit=${bit} ${a.mods&bit?'checked':''}>${esc(n)}</label>`).join('')}</span>`;
+    h+=` <button class=ghost data-reset=${i}>Default</button></td></tr>`;
+  });
+  h+=`</table><div class=actions><button id=b-save>Save to mouse</button><button class=ghost id=b-defaults>Reset all to defaults</button><button class=ghost id=b-restore>Restore original backup</button><button class=ghost id=b-close>Close</button></div>`;
+  s.innerHTML=h;
+  s.querySelectorAll('tr[data-i]').forEach(tr=>{
+    const i=+tr.dataset.i,b=EDIT.buttons[i];
+    tr.querySelector('.t').onchange=e=>{const t=e.target.value;const first={mouse:1,function:3,media:205,key:4}[t];b.action={type:t,value:first,mods:0};drawButtons(source)};
+    const v=tr.querySelector('.v');if(v)v.onchange=e=>b.action.value=+e.target.value;
+    tr.querySelectorAll('[data-bit]').forEach(cb=>cb.onchange=()=>{b.action.mods=[...tr.querySelectorAll('[data-bit]')].filter(x=>x.checked).reduce((m,x)=>m|+x.dataset.bit,0)});
+    tr.querySelector('[data-reset]').onclick=()=>{b.action={...b.default};drawButtons(source)};
+  });
+  const busy=async(btn,url,body,msg)=>{btn.disabled=true;btn.textContent='Writing…';const r=await post(url,body);
+    if(r.ok){EDIT.buttons=r.buttons.map(b=>({...b,action:{...b.action}}));drawButtons(r.source);toast(msg)}else{toast('Error: '+r.error);drawButtons(source)}};
+  $('#b-save').onclick=e=>busy(e.target,'/api/buttons',{id:d.id,buttons:EDIT.buttons.map(b=>b.action)},'Saved to mouse');
+  $('#b-defaults').onclick=e=>busy(e.target,'/api/buttons/defaults',{id:d.id},'Buttons reset to defaults');
+  $('#b-restore').onclick=e=>busy(e.target,'/api/buttons/restore',{id:d.id},'Original profile restored');
+  $('#b-close').onclick=()=>s.classList.add('hidden');
+}
+async function rescan(){toast('Scanning…');const r=await post('/api/rescan');toast(r.ok?'Scan complete':'Error: '+r.error);load()}
+async function quitApp(){await post('/api/quit');document.body.innerHTML='<main><h2 style="font-family:Yatra One">Stopped.</h2><p>You can close this window.</p></main>'}
+load().then(()=>{const m=location.hash.match(/^#buttons=(.+)$/);const d=m&&DEV.find(x=>x.id===decodeURIComponent(m[1]));if(d)openButtons(d)});setInterval(load,15000);
+</script></body></html>
