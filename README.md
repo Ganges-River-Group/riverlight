@@ -8,6 +8,8 @@ on this computer. Styled with the Ganges River Group palette and type.
 
 [Riverlight, the illustrated guide (PDF)](docs/riverlight.pdf)
 
+[Delta Interface, for Ganges River Group clients (PDF)](docs/delta-interface.pdf)
+
 ## What it does
 - **Battery** for every connected device, with a **low-battery alert**: when a device reaches
   the threshold (default 10%), it pulses red. Choose whether every device pulses or only the low

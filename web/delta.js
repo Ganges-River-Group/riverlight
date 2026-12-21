@@ -92,10 +92,13 @@ function current(){
 }
 async function send(u,b){try{const r=await post('/api/delta/'+u,b);if(!r.ok)say('Error: '+r.error);return r}catch(e){say('Error: Riverlight is not running');return{ok:false}}}
 async function change(u,b,msg){const r=await send(u,b);if(r.ok){S=r;preview=null;current();say(msg)}draw();return r}
-async function busy(btn,text,fn){const t=btn.textContent;btn.disabled=true;btn.textContent=text;try{return await fn()}finally{btn.disabled=false;btn.textContent=t;draw()}}
+async function busy(btn,text,fn){const t=btn.textContent;btn.disabled=true;btn.textContent=text;try{return await fn()}finally{btn.disabled=false;btn.textContent=t;draw();show(true)}}
 const frame=()=>new Promise(r=>setTimeout(r,60));
 
-q('open').onclick=()=>{const o=q('box').hidden;q('box').hidden=!o;q('open').setAttribute('aria-expanded',o);
+const show=o=>{q('box').hidden=!o;q('open').setAttribute('aria-expanded',o)};
+// a click anywhere outside the panel closes it; what was typed, and any preview, stays
+addEventListener('pointerdown',e=>{if(!q('box').hidden&&!e.composedPath().includes(host))show(false)},true);
+q('open').onclick=()=>{const o=q('box').hidden;show(o);
   if(o){const v=q('dev').value;q('dev').replaceChildren(...DEV.map(d=>new Option(d.name,d.id)));if(v)q('dev').value=v;draw()}};
 for(const t of ['look','fix'])q('t-'+t).onclick=()=>{for(const x of ['look','fix']){q(x).hidden=x!==t;q('t-'+x).setAttribute('aria-pressed',x===t)}proposal=null;say('');draw()};
 q('savekey').onclick=async()=>{const r=await change('key',{key:q('key').value},'Key saved.');if(r.ok){q('key').value='';editKey=false;draw()}};
@@ -125,7 +128,7 @@ q('unprof').onclick=()=>busy(q('unprof'),'Removing…',async()=>{const id=q('dev
   if(r.ok){document.getElementById('c-'+id)?.remove();await load();say('Using the built-in support for this device.')}});
 q('copy').onclick=async()=>{const r=await(await fetch('/api/report?id='+encodeURIComponent(q('dev').value))).json();
   if(!r.ok)return say('Error: '+r.error);await navigator.clipboard.writeText(JSON.stringify(r.report,null,1));say('Report copied. It has no serial numbers.')};
-addEventListener('keydown',e=>{if(e.shiftKey&&e.key==='Escape'){preview=null;apply(null);say('Showing the original look. Your saved design returns when you reload, or press Original look to drop it.');q('box').hidden=false;draw()}},true);
+addEventListener('keydown',e=>{if(e.shiftKey&&e.key==='Escape'){preview=null;apply(null);say('Showing the original look. Your saved design returns when you reload, or press Original look to drop it.');show(true);draw()}},true);
 window.delta={apply,broken};
-ready.then(async()=>{S=await(await fetch('/api/delta')).json();if(!new URLSearchParams(location.search).has('plain')){await frame();current()}draw();if(!q('msg').hidden)q('box').hidden=false});
+ready.then(async()=>{S=await(await fetch('/api/delta')).json();if(!new URLSearchParams(location.search).has('plain')){await frame();current()}draw();if(!q('msg').hidden)show(true)});
 })();
