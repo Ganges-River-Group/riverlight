@@ -20,7 +20,7 @@ python3 -c 'import venv' 2>/dev/null || { echo "python3-venv is required (e.g. s
 
 echo "Copying app to $DEST"
 mkdir -p "$DEST"
-cp -r "$SRC/app.py" "$SRC/peripherals" "$SRC/web" "$SRC/requirements.txt" "$DEST/"
+cp -r "$SRC/app.py" "$SRC/delta.py" "$SRC/peripherals" "$SRC/web" "$SRC/requirements.txt" "$DEST/"
 cp "$SRC/platform/linux/riverlight.png" "$DEST/"
 
 echo "Creating Python environment"

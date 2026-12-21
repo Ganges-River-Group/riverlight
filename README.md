@@ -25,7 +25,29 @@ on this computer. Styled with the Ganges River Group palette and type.
   mouse's own memory. The factory profile in ROM is never touched. The first change saves a backup
   (in the settings folder), and "Restore original backup" writes it back.
 
+- **Change this app**: describe how you want the window to look and a language model restyles it.
+  See [Delta Interface](#delta-interface).
+
+## Delta Interface
+The front end belongs to the person using it. Press **Change this app**, add an Anthropic API key and
+type what you want. The result is a preview until you keep it, and every kept design can be undone.
+[This PDF](docs/delta-interface.pdf) shows the idea, and [these notes](docs/DELTA_INTERFACE.md) explain how it is built.
+
+- **Look and layout**: the model returns a stylesheet and headings, never code that runs. The app rejects
+  a design that hides warnings, battery readings or the main buttons. `Shift+Esc`, or opening
+  `http://127.0.0.1:8765/?plain`, shows the original look.
+- **Device support**: reads which features a device answers to and asks the model what that means. For
+  Razer devices it can propose which lights to address, limited to lights that answered. Nothing is
+  sent to the device until you press **Try it**.
+- **What is sent to Anthropic**: your request, plus the page's source and current design, or the device
+  report (model, product id, supported features; no serial numbers). Nothing is sent until you ask.
+- **The key** is stored in `llm-key` in the settings folder, readable only by your account, and requests
+  are billed to that key. The model is `claude-opus-5-6`, with Anthropic's fallback model if it declines.
+  It needs an account with 30-day data retention.
+
 ## Supported devices
+The full list of models is in the app and in [docs/COMPATIBLE_DEVICES.md](docs/COMPATIBLE_DEVICES.md).
+
 Not every Razer and Logitech keyboard and mouse works. The app has been tested on two devices: a Razer
 BlackWidow V4 Tenkeyless HyperSpeed and a Logitech G502 LIGHTSPEED. The rest of this table is what to
 expect from comparing the code with the openrazer, libratbag and Solaar device lists.
@@ -37,7 +59,8 @@ expect from comparing the code with the openrazer, libratbag and Solaar device l
 | Razer keyboards, 2014-2017 Chroma models | - | expected, basic effects | no |
 | Razer Blade laptops | - | unknown | no |
 | Razer keyboards before Chroma | - | no | no |
-| **Razer mice** | expected, if wireless | no, on nearly all models | no |
+| **Razer mice**, about 2017 and later (Basilisk, DeathAdder V2, Viper, Naga X...) | expected, if wireless | expected on 38 models | no |
+| Older Razer mice | expected, if wireless | mostly no | no |
 | **Logitech G mice** with HID++ 2.0 (G502, G305, G703, G903, G Pro...) | yes, if wireless | expected, if the mouse has RGB | expected |
 | Logitech G keyboards | yes, if wireless | whole-keyboard effects on some models, no per-key colours | no |
 | Logitech MX and office devices | expected, on HID++ 2.0 models | no | no |

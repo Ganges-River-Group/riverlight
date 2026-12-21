@@ -11,6 +11,7 @@ from urllib.parse import urlparse, parse_qs
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # works under python -I too
 import hid  # noqa: E402
+import delta  # noqa: E402
 from peripherals import razer, logi, sync  # noqa: E402
 
 PORT = 8765
@@ -37,7 +38,7 @@ def config_dir():
 
 CFG_DIR = config_dir()
 CFG_FILE = os.path.join(CFG_DIR, "settings.json")
-DEFAULTS = {"lighting": {}, "razer_cache": {}, "sync": dict(sync.DEFAULTS),
+DEFAULTS = {"lighting": {}, "razer_cache": {}, "profiles": {}, "sync": dict(sync.DEFAULTS),
             "settings": {"keep_on": True, "alert": True, "threshold": 10, "alert_all": True}}
 
 
@@ -55,6 +56,8 @@ def load_cfg():
 
 
 CFG = load_cfg()
+DELTA = delta.Store(CFG_DIR)
+REPORTS = {}  # device id -> its last compatibility report
 
 
 def save_cfg():
@@ -83,7 +86,7 @@ class Registry:
         with LOCK:
             found = []
             try:
-                found += razer.discover(CFG["razer_cache"])
+                found += razer.discover(CFG["razer_cache"], CFG["profiles"])
             except Exception as e:
                 print("razer scan:", e)
             try:
@@ -93,8 +96,10 @@ class Registry:
             new = {}
             for d in found:
                 old = self.devices.get(d.id)
-                if old is not None and getattr(old, "t", None):  # keep open Razer transport
+                if old is not None and getattr(old, "t", None) and old.profile == d.profile:  # keep open Razer transport
                     d = old
+                elif old is not None and hasattr(old, "t"):
+                    old.close()
                 new[d.id] = d
             self.devices = new
             for i in list(self.state):
@@ -298,12 +303,58 @@ def latest_backup(d):
         return json.load(f)
 
 
+def device_report(i):
+    d = dev(i)
+    REPORTS[i] = d.report()
+    return {"report": REPORTS[i]}
+
+
+def set_profile(b):
+    """Use a proposed device profile, or drop it (profile null) to go back to the built-in one."""
+    i = b["id"]
+    if b.get("profile") is None:
+        CFG["profiles"].pop(i, None)
+    else:
+        p = delta.clean_profile(b["profile"], REPORTS.get(i) or device_report(i)["report"])
+        if not p or not i.startswith("razer-"):
+            raise IOError("the device didn't answer for those lights")
+        CFG["profiles"][i] = p
+    save_cfg()
+    REG.scan()
+    REG.poll()
+
+
+def ask_design(b):
+    with open(os.path.join(WEB, "index.html"), encoding="utf-8") as f:
+        page = f.read()
+    design, tokens = delta.design(DELTA.key(), b.get("prompt"), b.get("base"), page)
+    return {"design": design, "tokens": tokens}
+
+
+def ask_compat(b):
+    delta.check_prompt(b.get("prompt"))
+    if not DELTA.key():
+        raise ValueError("add an API key first")
+    with LOCK:
+        report = device_report(b["id"])["report"]
+    out, tokens = delta.compat(DELTA.key(), b["prompt"], report)
+    return {**out, "report": report, "tokens": tokens}
+
+
+def free(fn):
+    """Like api(), without holding the device lock while a language model answers."""
+    try:
+        return {"ok": True, **fn()}
+    except Exception as e:
+        return {"ok": False, "error": str(e)}
+
+
 def devices_payload():
     out = []
     for i, st in REG.state.items():
         out.append({**st.get("info", {}), "online": st.get("online", False), "status": st.get("status") or {},
                     "error": st.get("error"), "alert": st.get("alert", False), "low": st.get("low", False),
-                    "saved": CFG["lighting"].get(i)})
+                    "saved": CFG["lighting"].get(i), "custom_profile": i in CFG["profiles"]})
     out.sort(key=lambda x: (x.get("vendor", ""), x.get("name", "")))
     return {"devices": out, "settings": CFG["settings"],
             "sync": {**CFG["sync"], "available": WAVE.available(), "active": WAVE.active}}
@@ -316,6 +367,10 @@ class H(BaseHTTPRequestHandler):
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
+        # a design can restyle the page but can't make it load anything from, or send anything to, another site
+        self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; "
+                         "style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; "
+                         "base-uri 'none'; form-action 'none'")
         self.end_headers()
         self.wfile.write(data)
 
@@ -325,13 +380,18 @@ class H(BaseHTTPRequestHandler):
             u = u._replace(path="/index.html")
         if u.path == "/api/devices":
             return self._send(200, devices_payload())
+        if u.path == "/api/delta":
+            return self._send(200, DELTA.public())
+        if u.path == "/api/report":
+            i = parse_qs(u.query).get("id", [""])[0]
+            return self._send(200, api(lambda: device_report(i)))
         if u.path == "/api/buttons":
             i = parse_qs(u.query).get("id", [""])[0]
             return self._send(200, api(lambda: dev(i).get_buttons()))
         f = os.path.normpath(os.path.join(WEB, u.path.lstrip("/")))
         if f.startswith(WEB + os.sep) and os.path.isfile(f):
             types = {".html": "text/html; charset=utf-8", ".svg": "image/svg+xml", ".ttf": "font/ttf",
-                     ".png": "image/png", ".js": "text/javascript", ".css": "text/css"}
+                     ".png": "image/png", ".json": "application/json", ".webp": "image/webp", ".js": "text/javascript", ".css": "text/css"}
             with open(f, "rb") as fh:
                 return self._send(200, fh.read(), types.get(os.path.splitext(f)[1], "application/octet-stream"))
         self._send(404, {"ok": False})
@@ -384,6 +444,18 @@ class H(BaseHTTPRequestHandler):
                 d.restore(latest_backup(d))
                 return d.get_buttons()
             r = api(rs)
+        elif p == "/api/delta/design":
+            r = free(lambda: ask_design(b))
+        elif p == "/api/delta/compat":
+            r = free(lambda: ask_compat(b))
+        elif p == "/api/delta/profile":
+            r = api(lambda: set_profile(b))
+        elif p in ("/api/delta/key", "/api/delta/keep", "/api/delta/undo", "/api/delta/reset"):
+            def st():
+                {"key": lambda: DELTA.set_key(b.get("key")), "keep": lambda: DELTA.keep(b["design"]),
+                 "undo": DELTA.undo, "reset": DELTA.reset}[p.rsplit("/", 1)[1]]()
+                return DELTA.public()
+            r = api(st)
         elif p == "/api/rescan":
             def sc():
                 REG.scan()

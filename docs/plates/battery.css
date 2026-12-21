@@ -1,0 +1,12 @@
+#grid{order:-1;grid-template-columns:1fr;gap:0;margin-bottom:28px}
+#grid .card{display:grid;grid-template-columns:1fr auto auto auto;column-gap:14px;align-items:center;background:none;border:0;border-top:2px solid var(--heading);padding:16px 0 22px}
+#grid .card>*{grid-column:1/-1}
+#grid .eyebrow{display:none}
+#grid .card h2{font:500 1.1rem/1.2 Hind;margin:0}
+#grid .sub{font:400 5.2rem/1.05 "Yatra One";color:var(--heading);margin:6px 0 4px;min-height:0}
+#grid .bat{height:34px;margin:6px 0 14px}
+#grid .row,#grid .actions{grid-column:auto;margin:0}
+#grid .row>label{display:none}
+#grid .row .sw{display:none}
+#grid .card{grid-template-columns:repeat(6,auto) 1fr}
+#grid .row select{flex:none}

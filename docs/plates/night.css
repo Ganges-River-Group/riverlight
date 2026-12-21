@@ -1,0 +1,6 @@
+:root{--page:#000;--raised:#000;--sunken:#333;--line:#fff;--heading:#fff;--body:#fff;--muted:#fff;--accent:#fff;--action:#fff;--action-ink:#000;--bar:#fff;--low:#fff;color-scheme:dark}
+body{font-size:1.4rem}header{background:#000;border-bottom:2px solid #fff}
+.settings,.card{border-width:2px}.settings label,.row>label,.sub,select,input[type=number],button{font-size:1.3rem!important}
+.row>label{width:128px}.card h2{font:600 1.7rem/1.25 Hind}.eyebrow{display:none}
+.bat{height:22px}input[type=checkbox]{width:26px;height:26px}.sw b{width:30px;height:30px}.grid{grid-template-columns:1fr 1fr}
+#name{animation:none;background-image:none;color:#fff}

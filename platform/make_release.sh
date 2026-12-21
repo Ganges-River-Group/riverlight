@@ -3,7 +3,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 rm -rf dist && mkdir -p dist
-COMMON="app.py peripherals/__init__.py peripherals/razer.py peripherals/logi.py peripherals/sync.py web requirements.txt README.md LICENSE LICENSES NOTICE"
+COMMON="app.py delta.py peripherals/__init__.py peripherals/razer.py peripherals/logi.py peripherals/sync.py web requirements.txt README.md LICENSE LICENSES NOTICE"
 for os in macos windows linux; do
   zip -qr "dist/Riverlight-$os.zip" $COMMON "platform/$os" -x '*/__pycache__/*' '*.DS_Store'
 done

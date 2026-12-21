@@ -1,0 +1,5 @@
+header{padding:10px 12px;gap:8px}header img{width:210px;margin:-7px}header h1{font-size:1.1rem;width:auto}header .sp{display:none}header button{padding:3px 10px;font-size:.85rem}
+main{padding:10px 12px 76px}#grid{order:-1;grid-template-columns:1fr;gap:10px;margin-bottom:10px}
+.card{padding:10px 12px}.card h2{font:600 1rem/1.25 Hind;margin:0}.eyebrow{display:none}.sub{font-size:.85rem}.bat{height:6px;margin:4px 0 6px}
+.row{margin:5px 0;gap:6px}.row>label{width:72px;font-size:.8rem}.row select{padding:2px 6px;font-size:.85rem}.sw{display:none}input[type=color]{height:22px;flex:1}
+.actions{margin-top:8px}.actions button{padding:4px 12px;font-size:.85rem}.settings{padding:10px 12px;gap:6px 14px;margin-bottom:10px}.settings label{font-size:.82rem}#supported{margin-top:0}

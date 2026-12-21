@@ -189,6 +189,13 @@ class LogiDevice:
                 "lighting": bool(led), "effects": ["static", "breathe", "cycle", "off"] if led else [],
                 "zones": zones, "wave_speed": False, "buttons": 0x8100 in self.feat}
 
+    def report(self):
+        """Read-only summary for working out support; leaves out the unit id."""
+        i = self.info()
+        return {"vendor": "logitech", "name": self.name, "kind": self.kind,
+                "features": sorted(f"0x{f:04x}" for f in self.feat),
+                **{k: i[k] for k in ("lighting", "zones", "buttons", "battery_supported")}}
+
     def status(self):
         if 0x1004 in self.feat:
             r = self.req(0x1004, 1)

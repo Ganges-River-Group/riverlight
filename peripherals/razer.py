@@ -13,13 +13,32 @@ Transport per OS:
   Linux   - hidraw feature reports (needs the udev rule in platform/linux).
   Windows - HID feature reports; hidapi falls back to a zero-access handle for keyboards.
 """
-import array, sys, time
+import array, json, os, sys, time
 import hid
 
 VID = 0x1532
 TXN_IDS = (0x1F, 0x3F, 0x9F, 0xFF, 0x08)
 VARSTORE, BACKLIGHT = 0x01, 0x05
+LED_NAMES = {0x00: "whole device", 0x01: "scroll wheel", 0x04: "logo", 0x05: "backlight", 0x10: "right side", 0x11: "left side"}
 OK, BUSY, FAIL, TIMEOUT, UNSUPPORTED = 0x02, 0x01, 0x03, 0x04, 0x05
+
+
+def known_devices():
+    """product id -> {"kind", "leds"} from the compatible-device list."""
+    if not _KNOWN:
+        f = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web", "devices.json")
+        try:
+            with open(f, encoding="utf-8") as fh:
+                for d in json.load(fh):
+                    if d["brand"] == "Razer":
+                        _KNOWN.update({int(i, 16): d for i in d["ids"]})
+        except (OSError, ValueError) as e:
+            print("device list:", e)
+            _KNOWN[-1] = {}
+    return _KNOWN
+
+
+_KNOWN = {}
 
 
 def packet(txn, cls, cid, size, args=()):
@@ -88,7 +107,12 @@ class _HidFeature:  # Linux / Windows
 class RazerDevice:
     vendor = "razer"
 
-    def __init__(self, pid, name, hid_entries, cache):
+    def __init__(self, pid, name, hid_entries, cache, profile=None):
+        known = known_devices().get(pid, {})
+        self.profile = profile
+        self.kind = (profile or known).get("kind", "keyboard")
+        # lighting is addressed per LED id: one for a keyboard, often several on a mouse
+        self.leds = list((profile or known).get("leds") or [BACKLIGHT])
         self.pid, self.name, self.entries, self.cache = pid, name, hid_entries, cache
         self.id = f"razer-{pid:04x}"
         self.t = None
@@ -119,6 +143,8 @@ class RazerDevice:
             return
         key = f"{self.pid:04x}"
         known = self.cache.get(key)
+        if known and known.get("leds", [BACKLIGHT]) != self.leds:  # its profile changed: look again
+            known = None
         cands = self._candidates()
         if known:  # remembered from an earlier probe
             kind, where = known["kind"], known["where"]
@@ -143,7 +169,7 @@ class RazerDevice:
                         self.t, self.txn = t, txn
                         self.caps = self._probe_caps()
                         self.cache[key] = {"kind": kind, "where": where if kind == "usb" else str(where),
-                                           "txn": txn, "caps": self.caps}
+                                           "txn": txn, "caps": self.caps, "leds": self.leds}
                         return
                 except Exception:
                     break
@@ -152,12 +178,29 @@ class RazerDevice:
 
     def _probe_caps(self):
         caps = {"battery": False, "led": None}
-        if self._try(self.t, self.txn, 0x0F, 0x84, 3, (VARSTORE, BACKLIGHT)):
+        if self._try(self.t, self.txn, 0x0F, 0x84, 3, (VARSTORE, self.leds[0])):
             caps["led"] = "extended"
-        elif self._try(self.t, self.txn, 0x03, 0x83, 3, (VARSTORE, BACKLIGHT)):
+        elif self._try(self.t, self.txn, 0x03, 0x83, 3, (VARSTORE, self.leds[0])):
             caps["led"] = "standard"
         caps["battery"] = self._try(self.t, self.txn, 0x07, 0x80, 2) is not None
         return caps
+
+    def report(self):
+        """What the device answers to read-only questions, for working out support."""
+        self.connect()
+        replies = {}
+        for led in LED_NAMES:
+            for proto, cls, cid in (("extended", 0x0F, 0x84), ("standard", 0x03, 0x83)):
+                try:
+                    self.cmd(cls, cid, 3, (VARSTORE, led))
+                    replies[str(led)] = proto
+                    break
+                except IOError:
+                    if not self.t:
+                        raise
+        return {"vendor": "razer", "name": self.name, "product_id": f"{self.pid:04x}", "kind": self.kind,
+                "in_device_list": self.pid in known_devices(), "profile_leds": self.leds,
+                "led_replies": replies, "battery": self.caps["battery"]}
 
     def cmd(self, cls, cid, size, args=()):
         self.connect()
@@ -189,7 +232,7 @@ class RazerDevice:
 
     # ---- live streaming (frames are not saved on the keyboard) ----
     def can_stream(self):
-        return bool(self.t and self.caps and self.caps["led"] == "extended")
+        return bool(self.kind == "keyboard" and self.t and self.caps and self.caps["led"] == "extended")
 
     def stream_row(self, colors, rows, arm=False):
         """Show one row of colours on every row of the keyboard."""
@@ -207,10 +250,11 @@ class RazerDevice:
     # ---- features ----
     def info(self):
         self.connect()
-        return {"id": self.id, "vendor": "razer", "name": self.name, "kind": "keyboard",
+        return {"id": self.id, "vendor": "razer", "name": self.name, "kind": self.kind,
                 "battery_supported": self.caps["battery"], "lighting": bool(self.caps["led"]),
                 "effects": ["static", "breathe", "spectrum", "wave", "off"] if self.caps["led"] else [],
-                "zones": [], "wave_speed": self.caps["led"] == "extended", "buttons": False}
+                "zones": [{"index": i, "name": LED_NAMES[x]} for i, x in enumerate(self.leds)] if self.caps["led"] == "extended" else [],
+                "wave_speed": self.caps["led"] == "extended", "buttons": False}
 
     def status(self):
         out = {}
@@ -220,40 +264,40 @@ class RazerDevice:
         else:
             self.connect()
         if self.caps["led"] == "extended":
-            out["brightness"] = round(self.cmd(0x0F, 0x84, 3, (VARSTORE, BACKLIGHT))[10] * 100 / 255)
+            out["brightness"] = round(self.cmd(0x0F, 0x84, 3, (VARSTORE, self.leds[0]))[10] * 100 / 255)
         elif self.caps["led"] == "standard":
-            out["brightness"] = round(self.cmd(0x03, 0x83, 3, (VARSTORE, BACKLIGHT))[10] * 100 / 255)
+            out["brightness"] = round(self.cmd(0x03, 0x83, 3, (VARSTORE, self.leds[0]))[10] * 100 / 255)
         return out
 
-    def set_lighting(self, effect, rgb=(255, 255, 255), brightness=None, speed=5, direction=1, **_):
+    def set_lighting(self, effect, rgb=(255, 255, 255), brightness=None, speed=5, direction=1, zone="all", **_):
         """speed 1 (slow) .. 10 (fast); direction 1 or 2."""
         self.connect()
         r, g, b = rgb
         ext = self.caps["led"] == "extended"
         if not self.caps["led"]:
             raise IOError("this device has no lighting control")
-        if brightness is not None:
-            val = round(max(0, min(100, int(brightness))) * 255 / 100)
-            if ext:
-                self.cmd(0x0F, 0x04, 3, (VARSTORE, BACKLIGHT, val))
-            else:
-                self.cmd(0x03, 0x03, 3, (VARSTORE, BACKLIGHT, val))
+        val = None if brightness is None else round(max(0, min(100, int(brightness))) * 255 / 100)
         direction = 2 if int(direction) == 2 else 1
         if ext:
-            base = (VARSTORE, BACKLIGHT)
-            if effect == "static":
-                self.cmd(0x0F, 0x02, 9, (*base, 0x01, 0, 0, 1, r, g, b))
-            elif effect == "breathe":
-                self.cmd(0x0F, 0x02, 9, (*base, 0x02, 1, 0, 1, r, g, b))
-            elif effect == "spectrum":
-                self.cmd(0x0F, 0x02, 6, (*base, 0x03))
-            elif effect == "wave":
-                s = max(1, min(10, int(speed)))
-                speed_byte = round(0x70 - (s - 1) * (0x70 - 0x08) / 9)  # firmware: lower = faster
-                self.cmd(0x0F, 0x02, 6, (*base, 0x04, direction, speed_byte))
-            elif effect == "off":
-                self.cmd(0x0F, 0x02, 6, (*base, 0x00))
+            for led in self.leds if zone in ("all", None) else [self.leds[int(zone)]]:
+                base = (VARSTORE, led)
+                if val is not None:
+                    self.cmd(0x0F, 0x04, 3, (*base, val))
+                if effect == "static":
+                    self.cmd(0x0F, 0x02, 9, (*base, 0x01, 0, 0, 1, r, g, b))
+                elif effect == "breathe":
+                    self.cmd(0x0F, 0x02, 9, (*base, 0x02, 1, 0, 1, r, g, b))
+                elif effect == "spectrum":
+                    self.cmd(0x0F, 0x02, 6, (*base, 0x03))
+                elif effect == "wave":
+                    s = max(1, min(10, int(speed)))
+                    speed_byte = round(0x70 - (s - 1) * (0x70 - 0x08) / 9)  # firmware: lower = faster
+                    self.cmd(0x0F, 0x02, 6, (*base, 0x04, direction, speed_byte))
+                elif effect == "off":
+                    self.cmd(0x0F, 0x02, 6, (*base, 0x00))
         else:
+            if val is not None:
+                self.cmd(0x03, 0x03, 3, (VARSTORE, self.leds[0], val))
             if effect == "static":
                 self.cmd(0x03, 0x0A, 4, (0x06, r, g, b))
             elif effect == "breathe":
@@ -266,10 +310,11 @@ class RazerDevice:
                 self.cmd(0x03, 0x0A, 1, (0x00,))
 
 
-def discover(cache):
+def discover(cache, profiles=None):
     """One RazerDevice per connected Razer product id."""
     by_pid = {}
     for e in hid.enumerate(VID):
         by_pid.setdefault(e["product_id"], []).append(e)
-    return [RazerDevice(pid, (es[0]["product_string"] or f"Razer {pid:04x}").strip(), es, cache)
+    return [RazerDevice(pid, (es[0]["product_string"] or f"Razer {pid:04x}").strip(), es, cache,
+                        (profiles or {}).get(f"razer-{pid:04x}"))
             for pid, es in by_pid.items()]

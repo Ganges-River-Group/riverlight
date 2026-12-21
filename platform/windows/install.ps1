@@ -34,7 +34,7 @@ if (-not $py) {
 
 Write-Host "Copying app to $Dest"
 New-Item -ItemType Directory -Force -Path $Dest | Out-Null
-foreach ($item in "app.py", "peripherals", "web", "requirements.txt") {
+foreach ($item in "app.py", "delta.py", "peripherals", "web", "requirements.txt") {
     Copy-Item (Join-Path $Src $item) $Dest -Recurse -Force
 }
 Copy-Item (Join-Path $PSScriptRoot "riverlight.ico") $Dest -Force

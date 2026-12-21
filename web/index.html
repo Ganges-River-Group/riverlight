@@ -36,7 +36,7 @@ header h1{font:400 1.75rem/1.1 "Yatra One","Hind",Georgia,serif;margin:0;color:v
 header .sp{flex:1}
 header button{background:transparent;color:var(--white);border:1px solid rgba(255,255,255,.3)}
 header button:hover{border-color:var(--saffron);color:var(--saffron)}
-main{max-width:1180px;margin:0 auto;padding:24px 32px 48px}
+main{display:flex;flex-direction:column;max-width:1180px;margin:0 auto;padding:24px 32px 88px}
 .eyebrow{font:600 .75rem/1.2 "Hind",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
 .settings{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;background:var(--raised);border:1px solid var(--line);border-radius:var(--radius);padding:14px 20px;margin-bottom:24px}
 .settings label{display:flex;align-items:center;gap:8px;font-weight:500;font-size:.95rem}
@@ -74,26 +74,32 @@ td .dflt{color:var(--muted);font-size:.85rem}
 td select{margin-right:6px}
 .mods{display:inline-flex;gap:8px;margin-left:6px;font-size:.85rem}
 .mods label{display:inline-flex;gap:3px;align-items:center}
-.hidden{display:none}
+.hidden{display:none!important}
+#supported{margin-top:28px;order:9}
+#supported summary{cursor:pointer;font:400 1.375rem/1.2 "Yatra One","Hind",Georgia,serif;color:var(--heading)}
+#supported input,#supported select{font:inherit;font-size:.95rem;padding:5px 8px;border:1px solid var(--line);background:var(--page);color:var(--body);border-radius:var(--radius)}
+#supported .scroll{max-height:420px;overflow:auto}
+#supported tr.here .dflt{color:#6B6257}#supported tr.here td{background:var(--wash);color:var(--ink)}
+#supported .t{font-weight:600;color:var(--accent)}#supported tr.here .t{color:var(--ember)}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--night);color:var(--white);padding:10px 18px;border-radius:var(--radius);border-left:3px solid var(--saffron);opacity:0;transition:opacity .3s;pointer-events:none}
 .toast.on{opacity:1}
 </style></head><body>
 <header>
   <img src="/grg-logo-3d.webp" alt="Ganges River Group" width="1714" height="277">
-  <h1 id="name">Riverlight</h1><span class="sp"></span>
-  <button onclick="rescan()">Rescan</button>
-  <button onclick="quitApp()">Quit</button>
+  <h1 id="name" data-t="name">Riverlight</h1><span class="sp"></span>
+  <button id="rescan" onclick="rescan()">Rescan</button>
+  <button id="quit" onclick="quitApp()">Quit</button>
 </header>
 <main>
-  <div class="settings">
-    <span class="eyebrow">Settings</span>
+  <div class="settings" id="settings">
+    <span class="eyebrow" data-t="settings">Settings</span>
     <label><input type="checkbox" id="s-alert"> Low-battery alert: pulse red at</label>
     <label><input type="number" id="s-threshold" min="1" max="90">%</label>
     <label><input type="checkbox" id="s-alert_all"> on every device</label>
     <label><input type="checkbox" id="s-keep_on"> Keep lights on (restore after sleep, never dim)</label>
   </div>
   <div class="settings hidden" id="sync">
-    <span class="eyebrow">Linked wave</span>
+    <span class="eyebrow" data-t="wave">Linked wave</span>
     <label><input type="checkbox" id="w-on"> Run one wave across the keyboard and mouse</label>
     <label>Speed <input type="range" id="w-speed" min="1" max="10"></label>
     <label>Direction <select id="w-direction"><option value="1">left → right</option><option value="2">right → left</option></select></label>
@@ -101,6 +107,11 @@ td select{margin-right:6px}
   </div>
   <div class="grid" id="grid"></div>
   <section id="buttons" class="hidden"></section>
+  <details class="card" id="supported"><summary data-t="devices">Compatible devices</summary>
+    <p class="sub"><b>Tested</b> was used with this app on real hardware. <b>Expected</b> uses the commands known for that model, but nobody has tried it here. Connected devices are highlighted.</p>
+    <div class="row"><input type="search" id="d-find" placeholder="Search models" aria-label="Search models"> <select id="d-show" aria-label="Filter"><option value="ok">Anything supported</option><option value="lit">Lighting supported</option><option value="Razer">Razer</option><option value="Logitech">Logitech</option><option value="no">Not supported or unknown</option><option value="">Everything</option></select> <span class="sub" id="d-count"></span></div>
+    <div class="scroll"><table><thead><tr><th>Device</th><th>Battery</th><th>Lighting</th><th>Buttons</th></tr></thead><tbody id="d-rows"></tbody></table></div>
+  </details>
 </main>
 <div class="toast" id="toast"></div>
 <script>
@@ -234,5 +245,19 @@ function drawButtons(source){
 }
 async function rescan(){toast('Scanning…');const r=await post('/api/rescan');toast(r.ok?'Scan complete':'Error: '+r.error);load()}
 async function quitApp(){await post('/api/quit');document.body.innerHTML='<main><h2 style="font-family:Yatra One">Stopped.</h2><p>You can close this window.</p></main>'}
-load().then(()=>{const m=location.hash.match(/^#buttons=(.+)$/);const d=m&&DEV.find(x=>x.id===decodeURIComponent(m[1]));if(d)openButtons(d)});setInterval(load,15000);
-</script></body></html>
+/* ---------- compatible devices ---------- */
+let LIST=null;
+const SAY={tested:'<span class=t>tested</span>',expected:'expected',basic:'basic effects',rgb:'if it has RGB',wireless:'if wireless',unknown:'unknown',none:'–'};
+function drawList(){
+  if(!LIST)return;const f=$('#d-find').value.trim().toLowerCase(),w=$('#d-show').value,on=new Set(DEV.map(d=>d.id));
+  const here=r=>r.brand==='Razer'?r.ids.some(i=>on.has('razer-'+i)):DEV.some(d=>d.vendor==='logitech'&&r.tested&&/G502 LIGHTSPEED/i.test(d.name));
+  const has=x=>!['none','unknown'].includes(x),any=r=>has(r.battery)||has(r.lighting)||has(r.buttons);
+  const rows=LIST.filter(r=>(r.brand+' '+r.name+' '+r.kind).toLowerCase().includes(f)&&(!w||(w==='lit'?has(r.lighting):w==='ok'?any(r):w==='no'?!any(r):r.brand===w)))
+    .sort((a,b)=>!!b.tested-!!a.tested);
+  $('#d-rows').innerHTML=rows.map(r=>`<tr class="${here(r)?'here':''}"><td><b>${esc(r.brand+' '+r.name)}</b> <span class=dflt>${esc(r.kind)}</span></td><td>${SAY[r.battery]}</td><td>${SAY[r.lighting]}</td><td>${SAY[r.buttons]}</td></tr>`).join('');
+  $('#d-count').textContent=rows.length+' of '+LIST.length;
+}
+$('#supported').ontoggle=async()=>{if(!LIST)LIST=await(await fetch('/devices.json')).json();drawList()};
+$('#d-find').oninput=$('#d-show').onchange=drawList;
+const ready=load();ready.then(()=>{const m=location.hash.match(/^#buttons=(.+)$/);const d=m&&DEV.find(x=>x.id===decodeURIComponent(m[1]));if(d)openButtons(d)});setInterval(load,15000);
+</script><script src="/delta.js"></script></body></html>
