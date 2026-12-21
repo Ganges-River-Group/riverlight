@@ -22,19 +22,17 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--body);font:400 1.0625rem/1.6 "Hind",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
 header{display:flex;align-items:center;gap:16px;padding:20px 32px;background:var(--night);color:var(--white)}
-/* 3D lockup, 520px wide; the image carries a margin for its glow, taken back here.
-   The keyboard's colour wave runs through it: the render supplies the shading, a moving rainbow the colour. */
-.logo{position:relative;isolation:isolate;flex:none;width:559px;margin:-20px;--wave:2.1s}
-.logo img{display:block;width:100%;height:auto;filter:grayscale(1) brightness(1.45)}
-.logo::after{content:"";position:absolute;inset:0;mix-blend-mode:multiply;
-  background:linear-gradient(90deg,#f33,#fb3,#ef3,#3f6,#3ef,#48f,#a4f,#f3a,#f33) 0 0/100% 100% repeat-x;
-  -webkit-mask:url(/grg-logo-3d.webp) 0 0/100% 100% no-repeat;mask:url(/grg-logo-3d.webp) 0 0/100% 100% no-repeat;
-  animation:wave var(--wave) linear infinite}
-.logo.rtl::after{animation-direction:reverse}
-@keyframes wave{to{background-position:559px 0}}
-@media (prefers-reduced-motion:reduce){.logo::after{animation:none}}
-@media (max-width:980px){header{flex-wrap:wrap}.logo{width:min(559px,calc(100vw - 24px))}}
+/* 3D lockup, 520px wide; the image carries a margin for its glow, taken back here */
+header img{width:559px;max-width:none;height:auto;margin:-20px}
+@media (max-width:980px){header{flex-wrap:wrap}header img{width:min(559px,calc(100vw - 24px))}}
 header h1{font:400 1.75rem/1.1 "Yatra One","Hind",Georgia,serif;margin:0;color:var(--white)}
+/* the keyboard's colour wave, running through the app's name */
+#name{--wave:2.1s;padding:.1em 0;color:transparent;-webkit-background-clip:text;background-clip:text;
+  background-image:linear-gradient(90deg,#f55,#fb3,#ef3,#3f6,#3ef,#59f,#b6f,#f4b,#f55);background-size:200px 100%;
+  animation:wave var(--wave) linear infinite}
+#name.rtl{animation-direction:reverse}
+@keyframes wave{to{background-position:200px 0}}
+@media (prefers-reduced-motion:reduce){#name{animation:none}}
 header .sp{flex:1}
 header button{background:transparent;color:var(--white);border:1px solid rgba(255,255,255,.3)}
 header button:hover{border-color:var(--saffron);color:var(--saffron)}
@@ -81,8 +79,8 @@ td select{margin-right:6px}
 .toast.on{opacity:1}
 </style></head><body>
 <header>
-  <div class="logo" id="logo"><img src="/grg-logo-3d.webp" alt="Ganges River Group" width="1714" height="277"></div>
-  <h1>Riverlight</h1><span class="sp"></span>
+  <img src="/grg-logo-3d.webp" alt="Ganges River Group" width="1714" height="277">
+  <h1 id="name">Riverlight</h1><span class="sp"></span>
   <button onclick="rescan()">Rescan</button>
   <button onclick="quitApp()">Quit</button>
 </header>
@@ -119,8 +117,8 @@ async function load(){
   if(document.activeElement!==$('#s-threshold'))$('#s-threshold').value=SET.threshold;
   const w=d.sync;$('#sync').classList.toggle('hidden',!w.available&&!w.on);
   $('#w-on').checked=w.on;for(const k of ['speed','direction','side'])if(document.activeElement!==$('#w-'+k))$('#w-'+k).value=w[k];
-  // the logo's wave keeps the pace and direction of the linked wave (same formula as peripherals/sync.py)
-  $('#logo').style.setProperty('--wave',(6-(w.speed-1)*5/9).toFixed(2)+'s');$('#logo').classList.toggle('rtl',w.direction==2);
+  // the name's wave keeps the pace and direction of the linked wave (same formula as peripherals/sync.py)
+  $('#name').style.setProperty('--wave',(6-(w.speed-1)*5/9).toFixed(2)+'s');$('#name').classList.toggle('rtl',w.direction==2);
   render();
 }
 function statusLine(d){
