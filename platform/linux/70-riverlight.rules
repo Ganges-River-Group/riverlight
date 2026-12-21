@@ -1,4 +1,4 @@
-# Peripherals: let the person logged in at this computer talk to Razer (1532) and
+# Riverlight: let the person logged in at this computer talk to Razer (1532) and
 # Logitech (046d) HID devices without sudo. Numbered below 73 so "uaccess" takes effect.
 SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1532", TAG+="uaccess"
 SUBSYSTEM=="hidraw", ATTRS{idVendor}=="046d", TAG+="uaccess"

@@ -3,5 +3,5 @@ __pycache__/
 .dashboard.log
 .DS_Store
 dist/
-Peripherals.app/
+Riverlight.app/
 personal-icons/

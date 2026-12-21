@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Peripherals - a small local dashboard for Razer and Logitech keyboards and mice.
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Kokka & Company
+"""Riverlight - a small local dashboard for Razer and Logitech keyboards and mice.
 Battery, lighting, low-battery alert, and Logitech button programming. No vendor software.
 Serves http://127.0.0.1:8765 to this computer only. Runs on macOS, Windows and Linux.
 """
@@ -20,11 +22,15 @@ LOCK = threading.RLock()
 
 def config_dir():
     if sys.platform == "darwin":
-        d = os.path.expanduser("~/Library/Application Support/Peripherals")
+        d = os.path.expanduser("~/Library/Application Support/Riverlight")
     elif os.name == "nt":
-        d = os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), "Peripherals")
+        d = os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), "Riverlight")
     else:
-        d = os.path.join(os.environ.get("XDG_CONFIG_HOME", os.path.expanduser("~/.config")), "peripherals")
+        d = os.path.join(os.environ.get("XDG_CONFIG_HOME", os.path.expanduser("~/.config")), "riverlight")
+    # the app used to be called Peripherals: bring its settings and mouse backups along
+    old = os.path.join(os.path.dirname(d), "peripherals" if os.path.basename(d) == "riverlight" else "Peripherals")
+    if os.path.isdir(old) and not os.path.exists(d):
+        os.rename(old, d)
     os.makedirs(os.path.join(d, "backups"), exist_ok=True)
     return d
 
@@ -265,7 +271,10 @@ def store_lighting_onboard(d, L):
     eff = logi.effect_bytes(L.get("effect", "static"), hex_rgb(L.get("color")))
     zones = d.zones()
     z = L.get("zone", "all")
-    p = d._profiles or d.load_profiles()
+    try:
+        p = d._profiles or d.load_profiles()
+    except logi.UnknownProfile:
+        return  # the lighting is applied, it just can't be stored on this model
     cur = [p["data"][208 + 11 * k:219 + 11 * k] for k in range(2)]
     new = [eff if (z in ("all", None) or int(z) == k) else cur[k] for k in range(min(2, len(zones)))]
     if new != cur[:len(new)]:
@@ -413,7 +422,7 @@ if __name__ == "__main__":
     except OSError:  # already running: just show it
         open_window()
         sys.exit(0)
-    print(f"Peripherals: {URL}")
+    print(f"Riverlight: {URL}")
     REG.scan()
     threading.Thread(target=monitor, daemon=True).start()
     threading.Thread(target=WAVE.run, daemon=True).start()

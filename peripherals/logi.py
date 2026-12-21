@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Kokka & Company
+# Protocol details and tables from Solaar (GPL-2.0-or-later), libratbag (MIT) and
+# cvuchener/hidpp (GPL-3.0-or-later). See NOTICE.
 """Logitech HID++ 2.0 devices (keyboards and mice, via LIGHTSPEED/Unifying/Bolt receivers,
 USB cable or Bluetooth). Protocol details from Solaar and libratbag.
 
@@ -110,6 +114,10 @@ def effect_bytes(effect, rgb, period=3000):
     elif eid == 0x03:
         p[5:7], p[7] = [period >> 8, period & 0xFF], 100
     return bytes([eid] + p)
+
+
+class UnknownProfile(IOError):
+    pass
 
 
 class Channel:
@@ -272,7 +280,11 @@ class LogiDevice:
     # ---- onboard profiles (button programming) ----
     def _ob_info(self):
         r = self.req(0x8100, 0)
-        _mem, _pt, _mt, count, _oob, buttons, sectors, size, shift = struct.unpack("!BBBBBBBHB", r[:10])
+        mem, fmt, macro, count, _oob, buttons, sectors, size, shift = struct.unpack("!BBBBBBBHB", r[:10])
+        # the layouts libratbag knows; anything else could be corrupted by a write, so leave it alone
+        if mem != 1 or fmt not in (1, 2, 3, 4, 5) or macro != 1 or size < 254:
+            raise UnknownProfile(f"this device stores its profiles in a format this app doesn't know "
+                                 f"({mem}/{fmt}/{macro}, {size} bytes), so it won't change them")
         return {"count": count, "buttons": buttons, "sectors": sectors, "size": size,
                 "gbuttons": buttons if shift & 3 == 2 else 0}
 

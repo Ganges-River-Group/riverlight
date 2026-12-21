@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Kokka & Company
 """Linked wave: one rainbow drawn by this app across a Razer keyboard and a Logitech mouse.
 
 The keyboard's built-in wave runs inside its firmware, which gives no way to read its position, so

@@ -1,0 +1,36 @@
+Riverlight
+Copyright (C) 2026 Kokka & Company
+Licensed under the GNU General Public License, version 3 or later (see LICENSE).
+
+Riverlight talks to devices using protocol knowledge, constants and tables from these projects:
+
+openrazer - https://github.com/openrazer/openrazer
+  Copyright (c) 2015 Terri Cain and the openrazer contributors
+  GPL-2.0-or-later, used here under version 3
+  Used in: peripherals/razer.py (report format, commands, transaction ids, key matrix size)
+
+Solaar - https://github.com/pwr-Solaar/Solaar
+  Copyright (C) 2012-2013 Daniel Pavel
+  Copyright (C) 2014-2024 Solaar Contributors
+  GPL-2.0-or-later, used here under version 3
+  Used in: peripherals/logi.py (HID++ 2.0 features, battery voltage table, profile layout)
+
+libratbag - https://github.com/libratbag/libratbag
+  Copyright (c) 2015-2017 Red Hat, Inc.
+  Copyright (c) 2015 David Herrmann
+  MIT, see LICENSES/libratbag-MIT.txt
+  Used in: peripherals/logi.py (onboard profiles, colour LED effects, supported formats)
+
+hidpp - https://github.com/cvuchener/hidpp
+  Copyright 2019 Clement Vuchener
+  GPL-3.0-or-later
+  Used in: peripherals/logi.py (indicator LED settings, feature 0x1300)
+
+Included files:
+  Hind and Yatra One fonts - SIL Open Font License 1.1, see web/fonts/OFL-*.txt
+
+Installed by the setup scripts from PyPI, not included here, under their own licenses:
+  hidapi (cython-hidapi), pyusb (BSD-3-Clause), libusb-package (Apache-2.0; libusb is LGPL-2.1-or-later)
+
+The Ganges River Group name and logo are not covered by the GPL. Razer, Logitech and their product
+names are trademarks of their owners, who have no connection with this project.

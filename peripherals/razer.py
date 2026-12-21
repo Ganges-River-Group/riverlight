@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Kokka & Company
+# Protocol details from openrazer (GPL-2.0-or-later). See NOTICE.
 """Razer keyboards (and best-effort other Razer devices), protocol from openrazer.
 
 Every Razer command is a 90-byte report. The transaction id and the USB interface that accepts

@@ -1,18 +1,18 @@
-# Installs Peripherals for the current Windows user.
-#   Double-click "Install Peripherals.bat", or run:  powershell -ExecutionPolicy Bypass -File install.ps1
+# Installs Riverlight for the current Windows user.
+#   Double-click "Install Riverlight.bat", or run:  powershell -ExecutionPolicy Bypass -File install.ps1
 #   Add -Remove to uninstall.
 param([switch]$Remove)
 $ErrorActionPreference = "Stop"
 $Src   = Resolve-Path (Join-Path $PSScriptRoot "..\..")
-$Dest  = Join-Path $env:LOCALAPPDATA "Peripherals"
+$Dest  = Join-Path $env:LOCALAPPDATA "Riverlight"
 $Shell = New-Object -ComObject WScript.Shell
-$Links = @((Join-Path $Shell.SpecialFolders("Programs") "Peripherals.lnk"),
-           (Join-Path $Shell.SpecialFolders("Desktop")  "Peripherals.lnk"))
+$Links = @((Join-Path $Shell.SpecialFolders("Programs") "Riverlight.lnk"),
+           (Join-Path $Shell.SpecialFolders("Desktop")  "Riverlight.lnk"))
 
 if ($Remove) {
     $Links | ForEach-Object { Remove-Item $_ -ErrorAction SilentlyContinue }
     Remove-Item $Dest -Recurse -Force -ErrorAction SilentlyContinue
-    Write-Host "Removed. Settings remain in $env:APPDATA\Peripherals (delete it if you like)."
+    Write-Host "Removed. Settings remain in $env:APPDATA\Riverlight (delete it if you like)."
     exit 0
 }
 
@@ -37,7 +37,7 @@ New-Item -ItemType Directory -Force -Path $Dest | Out-Null
 foreach ($item in "app.py", "peripherals", "web", "requirements.txt") {
     Copy-Item (Join-Path $Src $item) $Dest -Recurse -Force
 }
-Copy-Item (Join-Path $PSScriptRoot "peripherals.ico") $Dest -Force
+Copy-Item (Join-Path $PSScriptRoot "riverlight.ico") $Dest -Force
 
 Write-Host "Creating Python environment"
 & $py @pyArgs -m venv (Join-Path $Dest ".venv")
@@ -52,9 +52,9 @@ foreach ($l in $Links) {
     $s.TargetPath = $pythonw
     $s.Arguments = "-I `"$Dest\app.py`""
     $s.WorkingDirectory = $Dest
-    $s.IconLocation = (Join-Path $Dest "peripherals.ico")
+    $s.IconLocation = (Join-Path $Dest "riverlight.ico")
     $s.Description = "Battery, lighting and buttons for Razer and Logitech devices"
     $s.Save()
 }
 Write-Host ""
-Write-Host "Done. Open 'Peripherals' from the Start menu or your desktop." -ForegroundColor Green
+Write-Host "Done. Open 'Riverlight' from the Start menu or your desktop." -ForegroundColor Green
