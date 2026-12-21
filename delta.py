@@ -4,7 +4,7 @@
 
 A language model answers with data only: a stylesheet and replacement headings, or the LED ids of a
 Razer device. It never supplies code that runs, and nothing is saved until the person keeps it.
-See docs/delta-interface.pdf for the principles.
+See docs/DELTA_INTERFACE.md for how it is built.
 """
 import json, os, re, threading
 

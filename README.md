@@ -6,6 +6,8 @@ on this computer. Styled with the Ganges River Group palette and type.
 
 ![The Riverlight window](docs/screenshot.png)
 
+[Riverlight, the illustrated guide (PDF)](docs/riverlight.pdf)
+
 ## What it does
 - **Battery** for every connected device, with a **low-battery alert**: when a device reaches
   the threshold (default 10%), it pulses red. Choose whether every device pulses or only the low
@@ -31,7 +33,7 @@ on this computer. Styled with the Ganges River Group palette and type.
 ## Delta Interface
 The front end belongs to the person using it. Press **Change this app**, add an Anthropic API key and
 type what you want. The result is a preview until you keep it, and every kept design can be undone.
-[This PDF](docs/delta-interface.pdf) shows the idea, and [these notes](docs/DELTA_INTERFACE.md) explain how it is built.
+[These notes](docs/DELTA_INTERFACE.md) explain how it is built.
 
 - **Look and layout**: the model returns a stylesheet and headings, never code that runs. The app rejects
   a design that hides warnings, battery readings or the main buttons. `Shift+Esc`, or opening

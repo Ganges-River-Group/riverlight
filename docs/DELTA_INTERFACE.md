@@ -1,6 +1,6 @@
 # Delta Interface: notes for developers
 
-[delta-interface.pdf](delta-interface.pdf) explains the idea to clients. This page is for people building it.
+[riverlight.pdf](riverlight.pdf) shows it in use. This page is for people building it.
 
 ## The parts
 - `web/delta.js`: the change panel, the preview and the on-screen check. The panel sits in a shadow root
@@ -36,7 +36,7 @@ Stone `#6B6257`, Ink `#1C1A17`, Saffron wash `#FFE7C7`. Saffron is too pale for 
 Yatra One for names and headings from 20 px, one weight. Hind for everything else. Corners are 2 px.
 
 ## Rebuilding the PDF
-`python3 docs/make_delta_pdf.py` writes `delta-interface.html`; print it from Chrome without headers.
+`python3 docs/make_pdf.py` writes `riverlight.html`; print it from Chrome without headers.
 The example stylesheets are in `plates/`.
 
 ## Related work
