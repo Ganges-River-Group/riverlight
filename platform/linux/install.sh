@@ -20,13 +20,14 @@ python3 -c 'import venv' 2>/dev/null || { echo "python3-venv is required (e.g. s
 
 echo "Copying app to $DEST"
 mkdir -p "$DEST"
+rm -rf "$DEST/web" "$DEST/peripherals"
 cp -r "$SRC/app.py" "$SRC/delta.py" "$SRC/peripherals" "$SRC/web" "$SRC/requirements.txt" "$DEST/"
 cp "$SRC/platform/linux/riverlight.png" "$DEST/"
 
 echo "Creating Python environment"
-python3 -m venv "$DEST/.venv"
-"$DEST/.venv/bin/pip" install -q --upgrade pip
-"$DEST/.venv/bin/pip" install -q -r "$DEST/requirements.txt"
+python3 -m venv --clear "$DEST/.venv"
+"$DEST/.venv/bin/python" -m pip install -q -r "$DEST/requirements.txt"
+"$DEST/.venv/bin/python" -m pip uninstall -q -y pip  # only needed for setup
 
 echo "Installing device permissions rule (needs sudo once)"
 sudo install -m 0644 "$SRC/platform/linux/70-riverlight.rules" "$RULE"

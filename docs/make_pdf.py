@@ -32,9 +32,9 @@ TITLE = ('<svg class="name" viewBox="0 0 1000 235"><defs><linearGradient id="g">
     + '</linearGradient></defs><text x="0" y="170" font-family="Yatra" font-size="200" fill="url(#g)">Riverlight</text></svg>')
 
 CSS = """
-@font-face{font-family:Yatra;src:url(../web/fonts/YatraOne-Regular.ttf)}
-@font-face{font-family:Hind;src:url(../web/fonts/Hind-400.ttf);font-weight:400}
-@font-face{font-family:Hind;src:url(../web/fonts/Hind-600.ttf);font-weight:600}
+@font-face{font-family:Yatra;src:url(../web/fonts/YatraOne-Regular.woff2)}
+@font-face{font-family:Hind;src:url(../web/fonts/Hind-400.woff2);font-weight:400}
+@font-face{font-family:Hind;src:url(../web/fonts/Hind-600.woff2);font-weight:600}
 @page{size:11in 8.5in;margin:0}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font:400 12pt/1.55 Hind;color:#1C1A17;-webkit-print-color-adjust:exact}
@@ -44,7 +44,7 @@ h1{font:400 118pt/.92 Yatra;color:#fff}
 h2{font:400 31pt/1.12 Yatra;color:#13233F;text-wrap:balance}
 p{text-wrap:pretty}p+p{margin-top:11pt}
 img{display:block;border:1px solid #E9DFCE}
-.cover{background:#13233F}.cover svg{width:4.3in;height:auto;display:block}.cover h1{position:absolute;left:.7in;bottom:.6in}
+.cover{background:#13233F}.cover svg{width:2.5in;height:auto;display:block}.cover h1{position:absolute;left:.7in;bottom:.6in}
 .cover .name{position:absolute;left:.68in;bottom:.35in;width:9.6in}
 .wave svg{width:9.5in;height:auto;display:block;margin:.3in 0 .12in}.wave .l{display:flex;font-size:11pt;color:#6B6257}.wave .l b{font-weight:400;width:8.42in}.wave p.w{max-width:8in;margin-top:.25in}
 .open{display:grid;grid-template-columns:3.6in 1fr;column-gap:.6in}.open div{font-size:15pt;line-height:1.5}

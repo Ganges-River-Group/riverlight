@@ -4,9 +4,9 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 command -v python3 >/dev/null || { echo "python3 is required: install it from python.org or with 'brew install python'"; exit 1; }
-python3 -m venv "$ROOT/.venv"
-"$ROOT/.venv/bin/pip" install -q --upgrade pip
-"$ROOT/.venv/bin/pip" install -q -r "$ROOT/requirements.txt"
+python3 -m venv --clear "$ROOT/.venv"
+"$ROOT/.venv/bin/python" -m pip install -q -r "$ROOT/requirements.txt"
+"$ROOT/.venv/bin/python" -m pip uninstall -q -y pip  # only needed for setup
 
 APP="$ROOT/Riverlight.app/Contents"
 mkdir -p "$APP/MacOS" "$APP/Resources"

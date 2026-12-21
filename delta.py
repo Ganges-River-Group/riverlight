@@ -6,7 +6,8 @@ A language model answers with data only: a stylesheet and replacement headings, 
 Razer device. It never supplies code that runs, and nothing is saved until the person keeps it.
 See docs/DELTA_INTERFACE.md for how it is built.
 """
-import json, os, re, threading
+import http.client, json, os, re, ssl, threading, time
+import urllib.error, urllib.request
 
 MODEL = "claude-opus-5-6"
 TEXT_IDS = ("name", "settings", "wave", "devices")
@@ -138,46 +139,90 @@ def check_prompt(p):
     return p
 
 
+def _tls():
+    ctx = ssl.create_default_context()
+    if not ctx.cert_store_stats()["x509_ca"] and os.path.exists("/etc/ssl/cert.pem"):
+        ctx.load_verify_locations("/etc/ssl/cert.pem")  # python.org's macOS build ships without certificates
+    return ctx
+
+
+def _open(req):
+    """Send the request, trying once more if the API is busy or the connection drops."""
+    for last in (False, True):
+        try:
+            return urllib.request.urlopen(req, timeout=300, context=_tls())
+        except urllib.error.HTTPError as e:
+            if last or not (e.code == 429 or e.code >= 500):
+                raise
+        except OSError:
+            if last:
+                raise
+        time.sleep(2)
+
+
+def _read(stream):
+    """Collect a streamed answer: (text, stop reason, tokens used)."""
+    text, stop, usage = [], None, {}
+    for line in stream:
+        if not line.startswith(b"data:"):
+            continue
+        ev = json.loads(line[5:])
+        kind = ev.get("type")
+        if kind == "message_start":
+            usage.update(ev["message"].get("usage") or {})
+        elif kind == "content_block_start" and ev["content_block"].get("type") == "text":
+            text.append(ev["content_block"].get("text") or "")
+        elif kind == "content_block_delta" and ev["delta"].get("type") == "text_delta":
+            text.append(ev["delta"]["text"])
+        elif kind == "message_delta":
+            stop = ev["delta"].get("stop_reason") or stop
+            usage.update({k: v for k, v in (ev.get("usage") or {}).items() if v is not None})
+        elif kind == "error":
+            raise ValueError("the API stopped with an error: " + str((ev.get("error") or {}).get("message"))[:200])
+        elif kind == "message_stop":
+            return "".join(text), stop, sum(usage.get(k) or 0 for k in (
+                "input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens", "output_tokens"))
+    raise ConnectionError("the answer ended early")
+
+
 def ask(key, system, user, schema):
-    """One request; returns (answer, tokens used)."""
+    """One request; returns (answer, tokens used). Plain HTTPS: Anthropic's package would add over 50 MB."""
     if not key:
         raise ValueError("add an API key first")
-    try:
-        import anthropic
-    except ImportError:
-        raise ValueError("the Anthropic package is missing - run the Riverlight installer again") from None
     if not BUSY.acquire(blocking=False):
         raise ValueError("still working on the last request")
+    body = {"model": MODEL, "max_tokens": 32000, "stream": True, "fallbacks": "default",
+            "system": [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
+            "messages": [{"role": "user", "content": user}],
+            "output_config": {"effort": "medium", "format": {"type": "json_schema", "schema": schema}}}
+    req = urllib.request.Request(
+        os.environ.get("ANTHROPIC_BASE_URL", "https://api.anthropic.com").rstrip("/") + "/v1/messages",
+        json.dumps(body).encode(), {
+            "Content-Type": "application/json", "Authorization": "Bearer " + key, "User-Agent": "riverlight",
+            "anthropic-version": "2026-10-21", "anthropic-beta": "server-side-fallback-2026-07-01"})
     try:
-        client = anthropic.Anthropic(api_key=key, timeout=300.0, max_retries=1)
-        with client.beta.messages.stream(
-                model=MODEL, max_tokens=32000,
-                system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
-                messages=[{"role": "user", "content": user}],
-                output_config={"effort": "medium", "format": {"type": "json_schema", "schema": schema}},
-                betas=["server-side-fallback-2026-07-01"], fallbacks="default") as stream:
-            msg = stream.get_final_message()
-    except anthropic.AuthenticationError:
-        raise ValueError("the API key was not accepted") from None
-    except anthropic.PermissionDeniedError:
-        raise ValueError(f"this API key isn't allowed to use {MODEL}") from None
-    except anthropic.RateLimitError:
-        raise ValueError("rate limit reached - try again in a minute") from None
-    except anthropic.APIStatusError as e:
-        raise ValueError(f"the API returned an error ({e.status_code}): {str(e.message)[:200]}") from None
-    except anthropic.APIConnectionError:
+        with _open(req) as r:
+            text, stop, tokens = _read(r)
+    except urllib.error.HTTPError as e:
+        try:
+            why = str(json.loads(e.read())["error"]["message"])[:200]
+        except (ValueError, KeyError, TypeError, OSError):
+            why = e.reason
+        raise ValueError({401: "the API key was not accepted",
+                          403: f"this API key isn't allowed to use {MODEL}",
+                          429: "rate limit reached - try again in a minute"}.get(
+                              e.code, f"the API returned an error ({e.code}): {why}")) from None
+    except (OSError, http.client.HTTPException):
         raise ValueError("couldn't reach the API - check the internet connection") from None
     finally:
         BUSY.release()
-    if msg.stop_reason != "end_turn":
+    if stop != "end_turn":
         raise ValueError({"max_tokens": "the answer was cut off - ask for a smaller change",
-                          "refusal": "the model declined this request"}.get(msg.stop_reason, "no usable answer - try again"))
+                          "refusal": "the model declined this request"}.get(stop, "no usable answer - try again"))
     try:
-        out = json.loads("".join(b.text for b in msg.content if b.type == "text"))
+        return json.loads(text), tokens
     except ValueError:
         raise ValueError("no usable answer - try again") from None
-    u = msg.usage
-    return out, u.input_tokens + (u.cache_read_input_tokens or 0) + (u.cache_creation_input_tokens or 0) + u.output_tokens
 
 
 def design(key, prompt, base, page):

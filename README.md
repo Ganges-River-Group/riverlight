@@ -74,6 +74,9 @@ expect from comparing the code with the openrazer, libratbag and Solaar device l
 feature 0x8070. Button programming is refused on mice whose memory format the app doesn't recognise.
 
 ## Install
+Download the zip for your computer from the [latest release](https://github.com/Ganges-River-Group/riverlight/releases/latest)
+and unzip it. You need Python 3.10 or newer and an internet connection for setup. Run the commands below from the unzipped folder.
+
 | | |
 |---|---|
 | **macOS** | `bash platform/macos/install.sh`, then double-click **Riverlight.app**. The devices need no permissions, but if this folder is inside Documents, Desktop or Downloads, macOS has to allow the app to read it. |

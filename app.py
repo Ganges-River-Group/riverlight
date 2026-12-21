@@ -390,7 +390,7 @@ class H(BaseHTTPRequestHandler):
             return self._send(200, api(lambda: dev(i).get_buttons()))
         f = os.path.normpath(os.path.join(WEB, u.path.lstrip("/")))
         if f.startswith(WEB + os.sep) and os.path.isfile(f):
-            types = {".html": "text/html; charset=utf-8", ".svg": "image/svg+xml", ".ttf": "font/ttf",
+            types = {".html": "text/html; charset=utf-8", ".svg": "image/svg+xml", ".woff2": "font/woff2",
                      ".png": "image/png", ".json": "application/json", ".webp": "image/webp", ".js": "text/javascript", ".css": "text/css"}
             with open(f, "rb") as fh:
                 return self._send(200, fh.read(), types.get(os.path.splitext(f)[1], "application/octet-stream"))

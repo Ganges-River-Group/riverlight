@@ -33,7 +33,7 @@ Included files:
   Hind and Yatra One fonts - SIL Open Font License 1.1, see web/fonts/OFL-*.txt
 
 Installed by the setup scripts from PyPI, not included here, under their own licenses:
-  anthropic (MIT), hidapi (cython-hidapi), pyusb (BSD-3-Clause), libusb-package (Apache-2.0; libusb is LGPL-2.1-or-later)
+  hidapi (cython-hidapi), pyusb (BSD-3-Clause), libusb-package (Apache-2.0; libusb is LGPL-2.1-or-later)
 
 The Ganges River Group name and logo are not covered by the GPL. Razer, Logitech and their product
 names are trademarks of their owners, who have no connection with this project.

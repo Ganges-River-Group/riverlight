@@ -40,10 +40,10 @@ foreach ($item in "app.py", "delta.py", "peripherals", "web", "requirements.txt"
 Copy-Item (Join-Path $PSScriptRoot "riverlight.ico") $Dest -Force
 
 Write-Host "Creating Python environment"
-& $py @pyArgs -m venv (Join-Path $Dest ".venv")
+& $py @pyArgs -m venv --clear (Join-Path $Dest ".venv")
 $venvPy = Join-Path $Dest ".venv\Scripts\python.exe"
-& $venvPy -m pip install -q --upgrade pip
 & $venvPy -m pip install -q -r (Join-Path $Dest "requirements.txt")
+& $venvPy -m pip uninstall -q -y pip  # only needed for setup
 
 # Shortcuts run pythonw.exe so no console window appears
 $pythonw = Join-Path $Dest ".venv\Scripts\pythonw.exe"
